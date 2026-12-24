@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.2.1 (unreleased)
+
+- **FAIR Data Demo 4.5.0:** NHANES Participant 4.5.0 (`iaffblv1bi8vnevlw001yxln`) and NHANES Medication 4.5.0
+  (`d2gn54secwgfuc02zjecjags`), their mappings, and samples of the same 200 participants and 200 medicines as the 4.3.1
+  and 4.3.0 samples. 4.5.0 revises components so that an Exceptional Value can stand in place of any value; labels,
+  structure and concept links are unchanged. A new test holds that the output has the same content as the earlier
+  model's, apart from identifiers, creation times and order. The earlier mappings stay, for records made on those models.
+
 ## 4.2.0 (2026-11-21)
 
 The first SDCHealth mapping: the Laboratory Report, as a FHIR R4 document Bundle following the HL7 Europe Laboratory
