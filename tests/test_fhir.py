@@ -24,7 +24,9 @@ MODELS = [("nhanes-participant", "xy8upneajsb8vdcmnve01g6g"), ("nhanes-medicatio
           ("nhanes-participant-4.2.4", "tp5pg0u4dasqarie0b3ujn2u"),   # 4.2.4: the corrected value bindings
           ("nhanes-participant-4.3.0", "drjvqb171q9pqwcdq6nxxrr4"),   # 4.3.0: Exceptional Values
           ("nhanes-medication-4.3.0", "plc9gto1kzy244g1r2op257f"),    # 4.3.0: Exceptional Values, NHANES prevention codes
-          ("nhanes-participant-4.3.1", "fafj69kdii37997sy7dpsz13")]   # 4.3.1: NIH CDE answers without exact-match claims
+          ("nhanes-participant-4.3.1", "fafj69kdii37997sy7dpsz13"),   # 4.3.1: NIH CDE answers without exact-match claims
+          ("nhanes-participant-4.5.0", "iaffblv1bi8vnevlw001yxln"),   # 4.5.0: an Exceptional Value can stand for any value
+          ("nhanes-medication-4.5.0", "d2gn54secwgfuc02zjecjags")]
 PARTICIPANT = MODELS[0]
 SDC4 = "https://semanticdatacharter.com/ns/sdc4/"
 
@@ -618,3 +620,47 @@ def test_plain_text_in_a_narrative_div_is_escaped_xhtml_and_a_record_attribute_i
     record = SimpleNamespace(attributes={"dm-language": "en-US"})
     assert _record_value(([("language", ("k",))], "{record:dm-language}", None), record)[1] == "en-US"
     assert _record_value(([("language", ("k",))], "{record:source_instance_id}", None), record) is None
+
+
+PAIRS_450 = [(MODELS[-3], MODELS[-2]),        # Participant 4.3.1 and 4.5.0
+             (MODELS[-4], MODELS[-1])]        # Medication 4.3.0 and 4.5.0
+
+
+@pytest.mark.parametrize("pair", PAIRS_450, ids=["participant", "medication"])
+def test_450_output_matches_the_model_it_revises(engine, pair):
+    """FAIR 4.5.0 gives revised components new identifiers and changes no label, structure or concept link. For the
+    same source rows, the output holds what the earlier model's does, apart from identifiers, creation times and the
+    order the model lists its values in, and both reports give every value the same class."""
+    import re
+    row = re.compile(rb"urn:fair-data-demo:activity:[^<]+")
+    stamp = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[^\s\",|]*|\b20\d{12}\b")
+
+    def clean(text):
+        text = stamp.sub("TIME", re.sub(r"[a-z0-9]{24}", "ID", text))
+        return re.sub(r"4\.(3\.0|3\.1|5\.0)", "V", text)
+
+    def lines(files):
+        """Every element and value of the Bundle, with the path to it, in no order."""
+        uuid = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+
+        def leaves(x, path):
+            if isinstance(x, dict):
+                return [leaf for k, y in x.items() for leaf in leaves(y, path + (k,))]
+            if isinstance(x, list):           # each item whole, so that a value stays with its own question or code
+                return [(path, json.dumps(sorted(leaves(y, ())), default=str)) for y in x]
+            return [(path, re.sub(uuid, "UUID", clean(str(x))))]
+        return sorted(leaves(json.loads(files["Bundle.json"]), ()))
+
+    def outputs(doc):
+        out = {}
+        for f in records(doc):
+            x = f.read_bytes()
+            r = run(engine, doc, x)
+            assert r.outcome == VALID, (f.name, r.errors)
+            out[row.search(x).group(0)] = (lines(r.files), sorted((v["label"], v["class"]) for v in r.report.values))
+        return out
+    old, new = pair
+    a, b = outputs(old), outputs(new)
+    assert len(a) == 200 and set(a) == set(b)
+    differing = [k for k in a if a[k] != b[k]]
+    assert not differing, (new, differing[:3])
