@@ -5,13 +5,15 @@ Governed Data Records as HL7 FHIR R4 Bundles. A target mapper for
 against its model and reports each one; this package says which FHIR resource and element each value goes in and
 writes the Bundle. Outbound only. Apache 2.0.
 
-**Status:** 4.2.0. Models so far, from the FAIR Data Demo:
+**Status:** 4.2.1. Models so far, from the FAIR Data Demo:
 
 | Model | ct_id | Resources | Rules |
 |---|---|---|---|
-| NHANES Participant 4.3.1 | `fafj69kdii37997sy7dpsz13` | Patient, Observation, QuestionnaireResponse | 112 |
+| NHANES Participant 4.5.0 | `iaffblv1bi8vnevlw001yxln` | Patient, Observation, QuestionnaireResponse | 112 |
+| NHANES Medication 4.5.0 | `d2gn54secwgfuc02zjecjags` | Patient, MedicationStatement, QuestionnaireResponse | 21 |
+| NHANES Participant 4.3.1 (superseded) | `fafj69kdii37997sy7dpsz13` | Patient, Observation, QuestionnaireResponse | 112 |
 | NHANES Participant 4.3.0 (retired) | `drjvqb171q9pqwcdq6nxxrr4` | Patient, Observation, QuestionnaireResponse | 112 |
-| NHANES Medication 4.3.0 | `plc9gto1kzy244g1r2op257f` | Patient, MedicationStatement, QuestionnaireResponse | 21 |
+| NHANES Medication 4.3.0 (superseded) | `plc9gto1kzy244g1r2op257f` | Patient, MedicationStatement, QuestionnaireResponse | 21 |
 | NHANES Participant 4.2.4 (retired) | `tp5pg0u4dasqarie0b3ujn2u` | Patient, Observation, QuestionnaireResponse | 112 |
 | NHANES Participant 4.2.3 (retired) | `eehpfapwgvxtzdrofgstdcfs` | Patient, Observation, QuestionnaireResponse | 112 |
 | NHANES Participant 4.2.0 (retired) | `xy8upneajsb8vdcmnve01g6g` | Patient, Observation, QuestionnaireResponse | 112 |
@@ -44,7 +46,7 @@ revision").
 from sdc_mapper import Engine, load_mapping
 from sdc_gdr2fhir import FHIRMapper, mapping_path
 
-result = Engine().map_record(xml, FHIRMapper(), load_mapping(mapping_path("fafj69kdii37997sy7dpsz13")))
+result = Engine().map_record(xml, FHIRMapper(), load_mapping(mapping_path("iaffblv1bi8vnevlw001yxln")))
 result.files["Bundle.json"]     # a FHIR R4 Bundle of the type the mapping gives (these: collection)
 result.report                   # every value: lookup, declared or not representable; every Exceptional Value
 ```
@@ -154,6 +156,8 @@ For the 200 sample records of each model:
 
 | Model | lookup | declared | not representable |
 |---|---|---|---|
+| NHANES Participant 4.5.0 | 9,883 (73.5% of the data values) | 3,559 | 5,400 (provenance and audit) |
+| NHANES Medication 4.5.0 | 0 | 1,537 (100% of the data values) | 5,400 (provenance and audit) |
 | NHANES Participant 4.3.1 | 9,883 (73.5% of the data values) | 3,559 | 5,400 (provenance and audit) |
 | NHANES Participant 4.3.0 | 9,883 (73.5% of the data values) | 3,559 | 5,400 (provenance and audit) |
 | NHANES Medication 4.3.0 | 0 | 1,537 (100% of the data values) | 5,400 (provenance and audit) |
@@ -162,7 +166,7 @@ For the 200 sample records of each model:
 | NHANES Participant 4.2.0 | 9,093 (65.8% of the data values) | 4,733 | 5,400 (provenance and audit) |
 | NHANES Medication | 0 | 1,591 (100% of the data values) | 5,400 (provenance and audit) |
 
-Each sample has 200 records. The 4.3.0 samples are drawn to include Exceptional Values and, for medication, NHANES
+Each sample has 200 records. The 4.3.0 samples (and 4.5.0's, the same participants and medicines) are drawn to include Exceptional Values and, for medication, NHANES
 prevention codes; their Exceptional Values are counted apart from the data values: 53 preserved in the participant
 sample (13 ASKR, 40 ASKU) and 46 in the medication sample (36 ASKU, 6 UNK, 4 ASKR), each written as FHIR's
 data-absent-reason.
