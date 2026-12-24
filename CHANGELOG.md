@@ -1,6 +1,6 @@
 # Changelog
 
-## 4.2.1 (unreleased)
+## 4.2.1 (2026-12-24)
 
 - **FAIR Data Demo 4.5.0:** NHANES Participant 4.5.0 (`iaffblv1bi8vnevlw001yxln`) and NHANES Medication 4.5.0
   (`d2gn54secwgfuc02zjecjags`), their mappings, and samples of the same 200 participants and 200 medicines as the 4.3.1
